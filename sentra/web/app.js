@@ -1,37 +1,12 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const shapes = {
-  scan: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M4 12h16"/>',
-  link: '<path d="m10 8 3.5-3.5a4.25 4.25 0 0 1 6 6L16 14m-8-4-3.5 3.5a4.25 4.25 0 0 0 6 6L14 16m-5-1 6-6"/>',
-  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h5"/>',
-  layers: '<path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
-  arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
-  lock: '<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
-  moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m-14.2 0 1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  settings: '<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
-  right: '<path d="m9 6 6 6-6 6"/>',
-  clipboard: '<rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/>',
-  upload: '<path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
-  close: '<path d="m6 6 12 12M6 18 18 6"/>'
-};
-
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   if (cls) node.className = cls;
   return node;
 }
-
-function icon(name, node = el('span')) {
-  node.innerHTML = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">' + shapes[name] + '</svg>';
-  return node;
-}
-document.querySelectorAll('[data-icon]').forEach(node => icon(node.dataset.icon, node));
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -102,7 +77,7 @@ async function api(path, options) {
   return data;
 }
 
-function badge(row) {
+function verdict(row) {
   const value = row.level || row.status;
   return el('span', levels[value] || states[value], 'risk ' + value);
 }
@@ -115,7 +90,7 @@ function facts(items) {
 
 function showReport(box, row) {
   const heading = el('div', undefined, 'heading');
-  heading.append(el('h3', row.name), badge(row));
+  heading.append(el('h3', row.name), verdict(row));
   box.replaceChildren(heading);
   if (row.error) box.append(el('p', row.error));
   if (pending(row) || row.status === 'failed') return;
@@ -140,14 +115,23 @@ function list(box, rows) {
     box.append(el('p', 'Здесь появятся результаты ваших проверок.', 'empty'));
     return;
   }
+  const labels = el('div', undefined, 'columns');
+  for (const name of ['Тип', 'Объект', 'Дата и время', 'Балл из 100', 'Результат']) {
+    labels.append(el('span', name));
+  }
+  box.append(labels);
   for (const row of rows) {
     const button = el('button', undefined, 'record');
     const time = el('time', formatTime(new Date(row.created)));
     time.dateTime = row.created;
-    const type = row.kind === 'url' ? 'globe' : 'file';
-    const mark = icon(type, el('span', undefined, 'type'));
-    mark.setAttribute('aria-label', row.kind === 'url' ? 'Ссылка' : 'Файл');
-    button.append(mark, el('strong', row.name), time, badge(row), icon('right'));
+    const type = el('span', row.kind === 'url' ? 'URL' : 'PE', 'type');
+    const score = el('span', '—', 'score');
+    if (Number.isFinite(row.score)) {
+      score.textContent = row.score.toLocaleString('ru-RU');
+      score.style.setProperty('--score', row.score + '%');
+      score.append(el('span', ' из 100', 'sr-only'));
+    }
+    button.append(type, el('strong', row.name), time, score, verdict(row));
     button.onclick = () => {
       showReport($('detail'), row);
       $('dialog').dataset.scanId = row.id;

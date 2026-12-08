@@ -3,79 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sentra — Проверка безопасности</title>
+  <title>Сканер — Sentra</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/app.js"></script>
 </head>
 <body>
-  <header>
-    <div class="bar">
-      <a class="brand" href="#scanner"><img src="/favicon.svg" alt="" width="34" height="36">Sentra</a>
-      <nav aria-label="Основная навигация">
-        <a href="#scanner" aria-current="page"><span data-icon="scan"></span>Сканер</a>
-        <a href="#history"><span data-icon="clock"></span>Журнал</a>
-        <a href="#models"><span data-icon="layers"></span>Модели</a>
-      </nav>
-      <button type="button" class="icon-button" id="theme" aria-label="Включить тёмную тему">
-        <span data-icon="moon"></span><span data-icon="sun"></span>
-      </button>
-    </div>
+  <header class="bar">
+    <a class="brand" href="#scanner"><img src="/favicon.svg" alt="" width="29" height="29">Sentra</a>
+    <nav aria-label="Основная навигация">
+      <a href="#scanner" aria-current="page">Сканер</a>
+      <a href="#history">Журнал</a>
+      <a href="#models">Модели</a>
+    </nav>
+    <button type="button" id="theme" aria-label="Включить тёмную тему"></button>
   </header>
 
   <main>
     <section id="scanner" class="view">
-      <div class="intro">
-        <h1>Проверка безопасности</h1>
-        <p>Проверьте ссылку на фишинг или файл на вредоносный код.</p>
-      </div>
-      <form class="scanner" id="form">
+      <h1 class="sr-only">Сканер</h1>
+      <form id="form">
         <div class="toolbar">
           <div class="tabs" role="group" aria-label="Тип проверки">
-            <button type="button" id="urlTab" aria-pressed="true" aria-controls="urlBox">
-              <span data-icon="link"></span>Ссылка
-            </button>
-            <button type="button" id="fileTab" aria-pressed="false" aria-controls="fileBox">
-              <span data-icon="file"></span>Файл
-            </button>
+            <button type="button" id="urlTab" aria-pressed="true" aria-controls="urlBox">Ссылка</button>
+            <span aria-hidden="true">/</span>
+            <button type="button" id="fileTab" aria-pressed="false" aria-controls="fileBox">Файл</button>
           </div>
           <label class="picker" id="modelPicker">
-            <span data-icon="settings"></span>
             <select id="urlProfile" aria-label="Модель проверки">
               <option value="default">Основная модель</option>
               <option value="brand">Бренды в URL</option>
               <option value="mixed">Три источника</option>
             </select>
-            <span data-icon="down"></span>
           </label>
           <span id="fileHint" hidden>Windows PE · до 10 МБ</span>
         </div>
         <div class="fields">
           <div id="urlBox" class="input">
-            <span data-icon="globe"></span>
             <input id="url" aria-label="Адрес сайта" inputmode="url" autocomplete="off" autocapitalize="off"
-                   spellcheck="false" placeholder="Вставьте ссылку" maxlength="4096">
-            <button type="button" class="icon-button" id="paste" title="Вставить из буфера обмена"
-                    aria-label="Вставить из буфера обмена"><span data-icon="clipboard"></span></button>
+                   spellcheck="false" placeholder="https://example.com" maxlength="4096">
+            <button type="button" id="paste" aria-label="Вставить из буфера обмена">Вставить</button>
           </div>
           <label id="fileBox" class="input upload" hidden>
-            <span data-icon="upload"></span>
             <span id="filename">Выберите или перетащите файл</span>
             <input type="file" id="file" aria-label="Выберите исполняемый файл Windows" accept=".exe,.dll,.sys,.scr">
           </label>
-          <button type="submit" class="action" id="submit">
-            <span id="submitText">Проверить</span><span data-icon="arrow"></span>
+          <button type="submit" id="submit">
+            <span id="submitText">Проверить</span>
+            <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
+              <path d="M1 8h19m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
           </button>
         </div>
         <p id="error" role="alert"></p>
-        <p class="note"><span data-icon="lock"></span><span id="note">Проверка без перехода на сайт</span></p>
+        <p id="note">Проверка без перехода на сайт</p>
       </form>
-      <div id="report" hidden class="report" aria-live="polite" tabindex="-1"></div>
+      <div id="report" hidden aria-live="polite" tabindex="-1"></div>
 
       <section class="recent" aria-labelledby="latest">
         <div class="heading">
           <h2 id="latest">Последние проверки</h2>
-          <a class="more" href="#history">Весь журнал<span data-icon="arrow"></span></a>
+          <a class="more" href="#history">Весь журнал <span aria-hidden="true">→</span></a>
         </div>
         <div id="recent" class="records"><p class="empty">Загрузка проверок…</p></div>
       </section>
@@ -97,7 +85,7 @@
   </main>
 
   <dialog id="dialog" aria-label="Отчёт о проверке">
-    <button id="close" class="icon-button" aria-label="Закрыть"><span data-icon="close"></span></button>
+    <button id="close" aria-label="Закрыть">×</button>
     <div id="detail"></div>
   </dialog>
 </body>
